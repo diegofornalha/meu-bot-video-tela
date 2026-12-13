@@ -1,7 +1,18 @@
 # Changelog do Vídeo de tela
 
-Mesmo formato do CHANGELOG.md da raiz (o do Vídeo cartoon). A versão vale aqui, no `modulos.json` (módulo
-`video-tela`) e na marca `tela-v<versão>` do git.
+A versão vale aqui, no `modulos.json` (módulo `video-tela`) e na marca `video-tela-v<versão>` do git. Até a 0.2.14 o
+módulo morava no repositório [meu-bot-video](https://github.com/diegofornalha/meu-bot-video), em `tela/`, com as marcas
+`tela-v<versão>`.
+
+## 0.2.15 — 2026-12-13
+
+### Mudou
+- **Repositório próprio**: o Vídeo de tela passa a morar em `diegofornalha/meu-bot-video-tela` e se instala colando o
+  link em Módulos › Meus módulos. O id (`video-tela`), a porta (8867) e a pasta dos dados
+  (`~/.local/share/meu-bot-video/tela`) são os mesmos: os projetos de antes continuam lá.
+- Para testar sem tocar no Estúdio de verdade, os scripts aceitam `PORTA_DE_TESTE` (outra porta), `MODULO_DADOS`
+  (outra pasta de dados) e `TELA_SEM_BAIXAR=1` (não baixa o OpenScreen ao ligar). Fora do macOS o instalador não tenta
+  baixar o OpenScreen (a release é só para Mac).
 
 ## 0.2.14 — 2026-12-09
 

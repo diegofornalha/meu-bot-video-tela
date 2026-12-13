@@ -1,18 +1,23 @@
 #!/bin/sh
 # Sobe a página do Estúdio de tela só em 127.0.0.1:8867 (contrato da "pagina" no modulos.json do meu-bot) e instala o
 # OpenScreen (release oficial, versão fixa) se faltar. MODULO_PAGINA_TOKEN = arquivo com o token da página.
-# Os dados (projetos de tela) ficam em MEU_BOT_VIDEO_DADOS/tela (padrão ~/.local/share/meu-bot-video/tela).
+# Os dados (projetos de tela) ficam em MEU_BOT_VIDEO_DADOS/tela (padrão ~/.local/share/meu-bot-video/tela);
+# MODULO_DADOS, se vier, vale no lugar de MEU_BOT_VIDEO_DADOS.
+# Para testar sem mexer no Estúdio de verdade: PORTA_DE_TESTE=8892 (outra porta) e TELA_SEM_BAIXAR=1 (não baixa o OpenScreen).
 set -e
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-DADOS=${MEU_BOT_VIDEO_DADOS:-$HOME/.local/share/meu-bot-video}
+DADOS=${MODULO_DADOS:-${MEU_BOT_VIDEO_DADOS:-$HOME/.local/share/meu-bot-video}}
+export MEU_BOT_VIDEO_DADOS="$DADOS"
+PORTA=${PORTA_DE_TESTE:-8867}; export PORTA
 mkdir -p "$DADOS/tela"
 OPENSCREEN_VERSAO=2.4.0
 EXE="$HOME/Applications/Openscreen.app/Contents/MacOS/Openscreen"
 [ -x "$EXE" ] || EXE=/Applications/Openscreen.app/Contents/MacOS/Openscreen
 VERSAO=""
 [ -x "$EXE" ] && VERSAO=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$(dirname "$EXE")/../Info.plist" 2>/dev/null || true)
-if [ "$VERSAO" != "$OPENSCREEN_VERSAO" ] && [ -z "$(printf '%s\n%s\n' "$OPENSCREEN_VERSAO" "$VERSAO" | sort -V | tail -1 | grep -vx "$OPENSCREEN_VERSAO")" ]; then
+# A release do OpenScreen é só para Mac: no Linux (e com TELA_SEM_BAIXAR=1) a página sobe e a montagem avisa o que falta.
+if [ "$(uname)" = "Darwin" ] && [ -z "${TELA_SEM_BAIXAR:-}" ] && [ "$VERSAO" != "$OPENSCREEN_VERSAO" ] && [ -z "$(printf '%s\n%s\n' "$OPENSCREEN_VERSAO" "$VERSAO" | sort -V | tail -1 | grep -vx "$OPENSCREEN_VERSAO")" ]; then
   CHIP=Apple-Silicon; [ "$(uname -m)" = "arm64" ] || CHIP=Intel
   echo "instalando o OpenScreen $OPENSCREEN_VERSAO (release oficial, uma vez, ~200 MB)…"
   T=$(mktemp -d)
@@ -31,6 +36,6 @@ fi
 # desinstalador param o laço antes da página, senão ele subiria uma página velha por cima da nova.
 PIDF="$DADOS/tela/server.pid"
 [ -f "$PIDF" ] && kill "$(cat "$PIDF")" 2>/dev/null || true
-kill $(lsof -tiTCP:8867 -sTCP:LISTEN) 2>/dev/null || true
+kill $(lsof -tiTCP:"$PORTA" -sTCP:LISTEN) 2>/dev/null || true
 nohup sh -c 'echo $$ >"$1"; while :; do node "$2"; echo "[vigia] a página saiu (código $?); volta em 3 s"; sleep 3; done' vigia "$PIDF" "$DIR/tela/server.mjs" >"$DADOS/tela/server.log" 2>&1 &
-echo "estudio-de-tela=no-ar porta=8867"
+echo "estudio-de-tela=no-ar porta=$PORTA"
